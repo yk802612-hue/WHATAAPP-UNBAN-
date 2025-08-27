@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Unban Helper</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: "Orbitron", sans-serif;
+      background: linear-gradient(135deg, #000000, #0a0a2a);
+      color: #0ff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+      padding-top: 80px;
+    }
+    #app {
+      background: rgba(0,0,0,0.85);
+      border: 3px solid #00ffff;
+      box-shadow: 0 0 20px #00ffff;
+      padding: 20px;
+      max-width: 400px;
+      width: 100%;
+      border-radius: 18px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 22px;
+      text-shadow: 0 0 10px blue;
+      margin-bottom: 10px;
+    }
+    .row {
+      margin-top: 15px;
+      text-align: left;
+    }
+    .label {
+      font-weight: 700;
+      margin-bottom: 5px;
+      display: block;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 2px solid #0ff;
+      background: #000;
+      color: #0ff;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 10px;
+      border: 2px solid #0ff;
+      background-color: #000;
+      color: #0ff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 10px #0ff;
+    }
+    button:hover { background-color: #0ff; color: #000; }
+    .popup {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: yellow;
+      color: black;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .footer {
+      margin-top: 15px;
+      font-size: 13px;
+    }
+    .footer a {
+      display:inline-block;
+      margin-top:10px;
+      padding:10px 15px;
+      border:2px solid #0ff;
+      background:#0ff;
+      color:#000;
+      border-radius:10px;
+      text-decoration:none;
+      box-shadow:0 0 10px #0ff;
+    }
+    .footer a:hover {
+      background:#000;
+      color:#0ff;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>WhatsApp Unban Helper</h1>
+
+    <div class="row">
+      <label class="label" for="number">Enter Phone Number:</label>
+      <input type="number" id="number" placeholder="e.g. 03XXXXXXXXX">
+    </div>
+    <div class="row">
+      <label class="label" for="banType">Select Ban Type:</label>
+      <select id="banType">
+        <option value="normal">Temporary Ban</option>
+        <option value="permanent">Permanent Ban</option>
+      </select>
+    </div>
+
+    <button onclick="sendUnbanRequest()">Open Email Client</button>
+    <button onclick="copyEmail()">Copy Email Text</button>
+
+    <div class="popup" id="popup"></div>
+
+    <div class="footer">
+      ©2025 | Supported by ik king <br>
+      <a href="https://whatsapp.com/channel/0029VbAqaWNCRs1oqCTXRS3m" target="_blank">Join My WhatsApp Channel</a>
+    </div>
+  </div>
+
+  <script>
+    const prompts = {
+      normal: `Dear WhatsApp Support Team,
+
+I am writing to request a review of my WhatsApp account, which has been temporarily banned.
+My phone number is: NUMBER_HERE
+
+I believe the ban may have been triggered due to an error or misunderstanding. I have always tried to comply with WhatsApp's Terms of Service and community guidelines. 
+
+This account is essential for my daily communication with family, friends and work-related contacts. Please review my case and restore my access if possible. I will ensure strict adherence to all guidelines going forward.
+
+Thank you for your time and support.
+
+Best regards,
+A concerned user`,
+      permanent: `Dear WhatsApp Support Team,
+
+I am appealing the permanent ban of my WhatsApp account.
+Phone number: NUMBER_HERE
+
+I respectfully request that you review my case. I understand WhatsApp's strict policies and assure you that I strive to follow them. If my account was reported or flagged in error, I kindly ask for reconsideration.
+
+Losing access has created significant personal and professional difficulties. Please review my account and reinstate it if deemed appropriate. I will follow all community standards diligently.
+
+Thank you for your understanding.
+
+Sincerely,
+A concerned user`
+    };
+
+    function showPopup(msg) {
+      const popup = document.getElementById('popup');
+      popup.innerText = msg;
+      popup.style.display = 'block';
+      popup.style.opacity = '1';
+      setTimeout(() => {
+        popup.style.opacity = '0';
+        setTimeout(() => { popup.style.display = 'none'; }, 300);
+      }, 3000);
+    }
+
+    function isValidNumber(v) {
+      return /^0\d{10}$/.test(v.trim());
+    }
+
+    function getEmailText() {
+      const number = document.getElementById('number').value.trim();
+      const banType = document.getElementById('banType').value;
+      if (!isValidNumber(number)) {
+        showPopup('Enter a valid number: 03XXXXXXXXX');
+        return null;
+      }
+      return prompts[banType].replace('NUMBER_HERE', number);
+    }
+
+    function sendUnbanRequest() {
+      const text = getEmailText();
+      if (!text) return;
+      const subject = encodeURIComponent('Unban Request for WhatsApp');
+      const body = encodeURIComponent(text);
+      window.location.href = `mailto:support@support.whatsapp.com?subject=${subject}&body=${body}`;
+      showPopup('Email draft opened in your mail app');
+    }
+
+    function copyEmail() {
+      const text = getEmailText();
+      if (!text) return;
+      navigator.clipboard.writeText(text);
+      showPopup('Email text copied to clipboard');
+    }
+  </script>
+</body>
+</html>
